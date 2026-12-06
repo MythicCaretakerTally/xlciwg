@@ -1,0 +1,37 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+[workspace]
+members = ["cargo:."]
+
+# Config for 'dist'
+[dist]
+# The preferred dist version to use in CI (Cargo.toml SemVer syntax)
+cargo-dist-version = "0.32.0"
+# Keep the reviewed MCPB packaging and least-privilege permissions in release.yml.
+allow-dirty = ["ci"]
+# CI backends to support
+ci = "github"
+# Release automation is intentionally tag-only.
+pr-run-mode = "skip"
+# The installers to generate for each app
+installers = ["shell", "powershell", "homebrew", "msi"]
+# The repository's default branch also hosts the Homebrew formula.
+tap = "major7apps/tiingo-mcp"
+publish-jobs = ["homebrew"]
+# Target platforms to build apps for (Rust target-triple syntax)
+targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-musl", "x86_64-apple-darwin", "x86_64-unknown-linux-musl", "x86_64-pc-windows-msvc"]
+# Where to host releases
+hosting = "github"
+# Whether to enable GitHub Attestations
+github-attestations = true
+# Path that installers should place binaries in
+install-path = "CARGO_HOME"
+# Whether to install an updater program
+install-updater = false
+
+# Match the native installers exercised by CI.
+[dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
+x86_64-apple-darwin = "macos-15-intel"
+aarch64-unknown-linux-musl = "ubuntu-24.04-arm"
+x86_64-unknown-linux-musl = "ubuntu-24.04"
+x86_64-pc-windows-msvc = "windows-2025"

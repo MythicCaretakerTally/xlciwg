@@ -1,0 +1,52 @@
+{
+  "asset_class": "stocks",
+  "availability": {
+    "as_of": "2026-11-21",
+    "official_sources": [
+      "https://www.tiingo.com/documentation/general/overview",
+      "https://www.tiingo.com/documentation/end-of-day",
+      "https://www.tiingo.com/kb/article/the-fastest-method-to-ingest-tiingo-end-of-day-stock-api-data/",
+      "https://www.tiingo.com/documentation/iex",
+      "https://www.tiingo.com/documentation/equity-realtime-stock-data",
+      "https://www.tiingo.com/documentation/boats"
+    ],
+    "statement": "Access depends on current Tiingo account entitlements; a 403 means this credential is not entitled to the requested capability."
+  },
+  "common_pitfalls": [
+    "Tiingo may return stock tickers in lowercase; compare ticker identities without regard to ASCII case.",
+    "Intraday data is limited to recent history; check metadata for available date range.",
+    "get_realtime_price may return stale data outside market hours unless after_hours=True.",
+    "The vendor-supplied /tiingo/daily/meta route is availability-dependent and requires an explicit columns list.",
+    "Use 24x5 Consolidated for derived US equity reference prices and liquidity estimates from Sunday 8pm through Friday 8pm ET on all self-serve plans. Overnight bars begin in July 2026. Use BOATS for venue-native overnight data from 8pm to 3:59am ET with the separate BOATS entitlement. At 8pm ET prevClose switches to the current trading day's adjusted official close. Until available, prevClose uses the last trade before 8pm and prevDate is null."
+  ],
+  "description": "Equities with EOD and bulk refresh, lifecycle metadata, IEX, consolidated realtime, and BOATS overnight data.",
+  "ticker_format": "Uppercase symbols, e.g. AAPL, MSFT, GOOGL, BRK-A",
+  "tools": [
+    "get_stock_metadata",
+    "get_stock_prices",
+    "get_bulk_eod_prices",
+    "get_ticker_metadata",
+    "get_realtime_price",
+    "get_intraday_prices",
+    "get_iex_market_snapshot",
+    "get_equity_realtime_snapshot",
+    "get_equity_intraday_prices",
+    "get_boats_snapshot",
+    "get_boats_prices"
+  ],
+  "workflows": [
+    "Fetch metadata first with get_stock_metadata to verify ticker validity and date range.",
+    "Use get_stock_prices for EOD OHLCV history; supports daily/weekly/monthly/annually resampling.",
+    "Use get_bulk_eod_prices for daily cache refresh, then reseed ticker history when splitFactor != 1 or divCash > 0.",
+    "Use get_ticker_metadata only with the lifecycle columns needed for the task.",
+    "Use get_realtime_price for current IEX top-of-book price during market hours.",
+    "Use get_intraday_prices for sub-daily IEX data at 1min, 5min, 15min, 30min, or 1hour intervals.",
+    "Use ticker-filtered consolidated or BOATS tools before considering their large all-market snapshots."
+  ],
+  "request_controls": {
+    "eod": "get_stock_prices accepts columns and sort (a field name, prefixed with - for descending).",
+    "iex_history": "get_intraday_prices accepts after_hours and force_fill; resample_freq accepts positive integer min or hour intervals such as 45min or 4hour.",
+    "snapshots": "get_iex_market_snapshot, get_equity_realtime_snapshot, and get_boats_snapshot accept tickers arrays of 1 to 100 symbols. Supply ticker or tickers, never both; omitting both preserves the all-market request.",
+    "boats_history": "get_boats_prices accepts force_fill. Consolidated and BOATS history accept custom positive integer intervals; existing 1day remains supported."
+  }
+}
